@@ -55,7 +55,7 @@ loki:
 # PROMTAIL
 ###############################################################################
 promtail:
-  enabled: true
+  enabled: false
 
   # 👇 1. On donne accès au dossier physique des logs d'audit à Promtail
   extraVolumes:
