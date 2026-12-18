@@ -38,7 +38,8 @@ spec:
     tls:
       mode: Terminate
       certificateRefs:
-      - kind: Secret
+      - group: ''
+        kind: Secret
         name: grafana-tls-secret # Créé par le Certificate ci-dessus
     allowedRoutes:
       namespaces:
@@ -70,3 +71,4 @@ spec:
       port: 80 # Le service Grafana écoute généralement sur 80 (et redirige vers 3000)
       group: ''	
       kind: Service
+      weight: 1
