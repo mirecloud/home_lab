@@ -15,3 +15,18 @@ opentelemetry-kube-stack:
       # Prometheus scrape déjà node-exporter, cAdvisor et les pods annotés.
       # Le collecteur ne refait pas ce travail (sinon séries en double).
       scrape_configs_file: ""
+
+      config:
+        exporters:
+          # Prometheus reçoit l'OTLP sur /api/v1/otlp (enableOTLPReceiver: true
+          # dans prometheus-stack). Le collecteur ajoute /v1/metrics tout seul.
+          otlphttp/prometheus:
+            endpoint: http://prometheus-stack-kube-prom-prometheus.monitoring.svc:9090/api/v1/otlp
+
+        service:
+          pipelines:
+            # Helm remplace les listes : seuls les exporteurs du pipeline metrics
+            # changent. Receivers et processors restent ceux du chart.
+            # traces et logs restent sur debug (Tempo et Loki viendront après).
+            metrics:
+              exporters: [otlphttp/prometheus]

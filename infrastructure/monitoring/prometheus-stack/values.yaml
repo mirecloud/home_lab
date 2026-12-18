@@ -65,6 +65,7 @@ kube-prometheus-stack:
       enabled: false
 
     prometheusSpec:
+      enableOTLPReceiver: true
       additionalScrapeConfigs:
         - job_name: proxmox
           scrape_interval: 30s
