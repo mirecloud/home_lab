@@ -66,6 +66,12 @@ kube-prometheus-stack:
 
     prometheusSpec:
       enableOTLPReceiver: true
+      otlp:
+        protocols:
+          http:
+            endpoint: /api/v1/otlp
+            tls_config:
+              insecure_skip_verify: true
       additionalScrapeConfigs:
         - job_name: proxmox
           scrape_interval: 30s
