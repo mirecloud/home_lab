@@ -54,6 +54,8 @@ metadata:
 spec:
   parentRefs:
   - name: grafana-gateway
+    group: gateway.networking.k8s.io	
+    kind: Gateway
   hostnames:
   - "grafana.mirecloud.com"
   rules:
@@ -66,3 +68,5 @@ spec:
     # Souvent "grafana", "prometheus-grafana" ou "grafana-service"
     - name: prometheus-stack-grafana 
       port: 80 # Le service Grafana écoute généralement sur 80 (et redirige vers 3000)
+      group: ''	
+      kind: Service
