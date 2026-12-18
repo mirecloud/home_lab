@@ -9,7 +9,11 @@ opentelemetry-kube-stack:
     # (application prometheus-stack). Les installer ici aussi = deux Applications
     # ArgoCD qui se disputent les mêmes objets.
     installPrometheus: false
-
+  exporters:
+    otlphttp/loki:
+      endpoint: http://loki-stack.monitoring.svc:3100/otlp
+      tls:
+        insecure: true
   collectors:
     daemon:
       # Prometheus scrape déjà node-exporter, cAdvisor et les pods annotés.
