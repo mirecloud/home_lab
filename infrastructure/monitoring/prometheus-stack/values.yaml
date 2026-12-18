@@ -65,13 +65,25 @@ kube-prometheus-stack:
       enabled: false
 
     prometheusSpec:
+      # Reçoit les métriques poussées par le collecteur OTel sur /api/v1/otlp
       enableOTLPReceiver: true
+
       otlp:
-        protocols:
-          http:
-            endpoint: /api/v1/otlp
-            tls_config:
-              insecure_skip_verify: true
+        # Liste explicite plutôt que promoteAllResourceAttributes : on ne promeut
+        # que ce qui IDENTIFIE une série. Exclus volontairement : *.uid,
+        # container.id, k8s.pod.start_time (cardinalité élevée, nouvelle valeur
+        # à chaque pod) et k8s.pod.ip (valeur fausse : IP du collecteur).
+        promoteResourceAttributes:
+          - k8s.namespace.name
+          - k8s.node.name
+          - k8s.pod.name
+          - k8s.container.name
+          - k8s.volume.name
+          - k8s.persistentvolumeclaim.name
+          - k8s.deployment.name
+          - k8s.statefulset.name
+          - k8s.daemonset.name
+
       additionalScrapeConfigs:
         - job_name: proxmox
           scrape_interval: 30s
