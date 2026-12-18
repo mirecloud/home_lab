@@ -1,0 +1,4 @@
+tempo:
+  backendWorker:
+    compaction:
+      block_retention: 336h

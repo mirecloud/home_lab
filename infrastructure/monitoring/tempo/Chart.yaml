@@ -1,0 +1,13 @@
+apiVersion: v2
+name: tempo
+description: Wrapper Helm pour Loki (SingleBinary) + Promtail
+type: application
+version: 1.0.0
+appVersion: "3.x"
+
+dependencies:
+  - name: tempo
+    version: 3.2.2
+    repository: https://grafana-community.github.io/helm-charts
+
+  
