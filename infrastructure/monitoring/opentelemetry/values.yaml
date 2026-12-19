@@ -24,7 +24,8 @@ opentelemetry-kube-stack:
             endpoint: http://prometheus-stack-kube-prom-prometheus.monitoring.svc:9090/api/v1/otlp
           otlphttp/loki:
             endpoint: http://loki-stack.monitoring.svc:3100/otlp
-
+          otlphttp/tempo:
+            endpoint: http://tempo.monitoring.svc:4318  
         service:
           pipelines:
             # Helm remplace les listes : seuls les exporteurs du pipeline metrics
@@ -35,4 +36,6 @@ opentelemetry-kube-stack:
               
             logs:
               exporters: [otlphttp/loki]
- 
+            
+            traces:
+              exporters: [otlphttp/tempo]    
