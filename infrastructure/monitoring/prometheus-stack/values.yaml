@@ -23,7 +23,12 @@ kube-prometheus-stack:
         isDefault: false
         jsonData:
           maxLines: 1000
+      - name: Tempo 
+        type: tempo
+        url: http://tempo.monitoring.svc:3200
 
+
+   
     grafana.ini:
       server:
         domain: grafana.mirecloud.com
