@@ -57,7 +57,7 @@ vllm-stack:
           - ReadWriteOnce
 
         vllmConfig:
-          maxModelLen: 8192                             # modèle supporte 40k ; garde 8192 pour le KV en 16 Go (si besoin → 16384)
+          maxModelLen: 16384                            # modèle supporte 40k ; KV actuel ≈ 25 900 tokens → ~1,6 requête pleine en parallèle
           dtype: "half"                                 # calcul en float16
           enablePrefixCaching: true
           extraArgs:
@@ -126,7 +126,7 @@ vllm-stack:
       #           values: ["true"]
 
   # ─────────────────────────────────────────────
-  # ROUTER (inchangé)
+  # ROUTER
   # ─────────────────────────────────────────────
   routerSpec:
     enableRouter: true
@@ -134,6 +134,11 @@ vllm-stack:
     repository: "lmcache/lmstack-router"
     tag: "v0.1.11"
     routingLogic: "roundrobin"
+
+    # Reconnecte le watch K8s chaque minute (évite de rester figé sur une ancienne IP de pod)
+    extraArgs:
+      - "--k8s-watcher-timeout-seconds"
+      - "60"
 
     startupProbe:
       httpGet:
