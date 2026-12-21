@@ -1,9 +1,10 @@
 open-webui:
-  # Composants bundlés non utilisés
+  # --- Composants intégrés ---
   ollama:
     enabled: false
+
   pipelines:
-    enabled: false        # ← coupe le service pipelines (le 403 sur :9099)
+    enabled: false
 
   # --- Authentification SSO (Keycloak / OIDC) ---
   sso:
@@ -11,6 +12,7 @@ open-webui:
     enableSignup: true
     mergeAccountsByEmail: true
     enableGroupManagement: true
+
     oidc:
       enabled: true
       clientId: "openwebui"
@@ -19,31 +21,52 @@ open-webui:
       providerUrl: "https://keycloak.mirecloud.com/auth/realms/mirecloud/.well-known/openid-configuration"
       providerName: "Keycloak"
       scopes: "openid email profile"
+
     groupManagement:
       groupsClaim: "groups"
 
   extraEnvVars:
-    # DEUX connexions OpenAI : vLLM (chat qwen) + ton API RAG (cloisonné)
+    # --- Connexions aux backends IA ---
     - name: OPENAI_API_BASE_URLS
       value: "http://vllm-router-service.vllm.svc.cluster.local/v1;http://rag-api.rag.svc.cluster.local:8000/v1"
+
     - name: OPENAI_API_KEYS
-      value: "EMPTY;dummy"          # une clé par URL, même ordre
-    # SSO / groupes
+      value: "EMPTY;dummy"
+
+    # --- Function Calling ---
+    # Contournement temporaire de l'erreur vLLM
+    - name: DEFAULT_MODEL_PARAMS
+      value: '{"function_calling": "legacy"}'
+
+    # --- Authentification ---
     - name: WEBUI_AUTH
       value: "true"
+
+    - name: DEFAULT_USER_ROLE
+      value: "pending"
+
     - name: OAUTH_CODE_CHALLENGE_METHOD
       value: "S256"
+
+    # --- RBAC et gestion des groupes ---
     - name: ENABLE_OAUTH_GROUP_CREATION
       value: "true"
-    # Forwarde l'identité (email/groupes) vers ton API RAG
+
+    - name: BYPASS_MODEL_ACCESS_CONTROL
+      value: "false"
+
+    # --- Transmission de l'identité vers les backends ---
     - name: ENABLE_FORWARD_USER_INFO_HEADERS
       value: "true"
-    # SSL (CA interne pour Keycloak)
+
+    # --- Certificats SSL internes ---
     - name: REQUESTS_CA_BUNDLE
       value: "/etc/ssl/certs/vault-ca.crt"
+
     - name: SSL_CERT_FILE
       value: "/etc/ssl/certs/vault-ca.crt"
 
+  # --- Volumes ---
   volumes:
     - name: ca-certs
       secret:
@@ -56,6 +79,7 @@ open-webui:
         subPath: ca.crt
         readOnly: true
 
+  # --- Stockage persistant ---
   persistence:
     enabled: true
     size: "8Gi"
