@@ -8,6 +8,8 @@ vllm-stack:
 
   servingEngineSpec:
     enableEngine: true
+    strategy:
+      type: Recreate                                    # 1 seul GPU : un RollingUpdate resterait Pending
 
     # La liste modelSpec accepte PLUSIEURS entrées = plusieurs modèles.
     # ⚠️ Chaque entrée avec requestGPU:1 occupe 1 GPU entier. Avec UN seul
@@ -23,6 +25,10 @@ vllm-stack:
         tag: "v0.11.0"                                  # moteur V1, supporte Qwen3 + compressed-tensors
         modelURL: "warshanks/Huihui-Qwen3-14B-abliterated-v2-AWQ"  # Qwen3-14B abliterated, int4 g128 (~9 Go VRAM)
         replicaCount: 1
+
+        # ── Tool calling (tool_choice: "auto") ──
+        enableTool: true
+        toolCallParser: "hermes"                        # Qwen3 émet des <tool_call> au format Hermes
 
         requestCPU: 2
         requestMemory: "12Gi"                           # marge RAM hôte au chargement

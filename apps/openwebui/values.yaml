@@ -33,11 +33,6 @@ open-webui:
     - name: OPENAI_API_KEYS
       value: "EMPTY;dummy"
 
-    # --- Function Calling ---
-    # Contournement temporaire de l'erreur vLLM
-    - name: DEFAULT_MODEL_PARAMS
-      value: '{"function_calling": "legacy"}'
-
     # --- Authentification ---
     - name: WEBUI_AUTH
       value: "true"
